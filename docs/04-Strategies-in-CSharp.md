@@ -7,8 +7,9 @@
 | [1. Throw and catch](#1-throw-and-catch) | It's a bug, or distant code should respond | Yes |
 | [2. `Try` method](#2-try-method) | Failure is common and the reason is obvious | No |
 | [3. Nullable return](#3-nullable-return) | "Nothing there" is a normal answer | No |
-| [4. Result type](#4-return-a-result-type) | The caller should respond differently to each failure | Yes |
-| [5. Chained results](#5-chain-results) | Several steps can fail in a row | Yes |
+| [4. Value and error pair](#4-value-and-error-pair-go-style) | You want Go-style checks without defining new types | Yes |
+| [5. Result type](#5-return-a-result-type) | The caller should respond differently to each failure | Yes |
+| [6. Chained results](#6-chain-results) | Several steps can fail in a row | Yes |
 
 ## 1. Throw and catch
 
@@ -92,7 +93,47 @@ Console.WriteLine(port);   // 9000
 
 Don't use `null` for "something went wrong". The caller can't tell a missing record from a failed query.
 
-## 4. Return a result type
+## 4. Value and error pair (Go style)
+
+C# can copy [Go's approach](03-Go-and-Rust.md#go-a-convention) by returning a **tuple**: the value, plus a nullable error where `null` means success.
+
+```csharp
+static (int Port, Exception? Error) ParsePort(string text)
+{
+    if (!int.TryParse(text, out int port))
+        return (0, new FormatException($"'{text}' is not a number"));
+    if (port is < 1 or > 65535)
+        return (0, new FormatException($"{port} is not between 1 and 65535"));
+    return (port, null);
+}
+```
+
+```csharp
+var (port, error) = ParsePort("99999");
+if (error is not null)
+{
+    Console.WriteLine($"Invalid port: {error.Message}");
+    return;
+}
+Console.WriteLine($"Listening on {port}");
+// Invalid port: 99999 is not between 1 and 65535
+```
+
+The exception here is *returned*, not thrown, so it is just an object carrying a message. Nothing unwinds, and its `StackTrace` is `null`.
+
+It needs no new types, works in `async` methods, and explains the failure. But it has Go's weak spot, and one of its own:
+
+- **The error is easy to skip.** You always get a value, even when it is meaningless:
+
+  ```csharp
+  var (skipped, _) = ParsePort("abc");   // error discarded, skipped is 0
+  ```
+
+- **The compiler doesn't connect the two halves.** If the value is a nullable type such as `string?`, you still get a "may be null" warning after checking the error, because C# doesn't know that a `null` error means the value is set.
+
+This style is also unusual in C#, so agree on it as a team first. A result type avoids both problems: it holds a value *or* an error, never both, so you can't reach the value without dealing with the error case.
+
+## 5. Return a result type
 
 A C# **union** is a value that is exactly one of a fixed list of types, much like Rust's `enum`. Give each outcome its own type:
 
@@ -141,7 +182,7 @@ Two gaps to know about:
 
 > Unions need C# 15 and .NET 11. On older versions, use an abstract base record with one sealed record per case. The pattern matching looks the same, but the compiler can't tell that the list is complete.
 
-## 5. Chain results
+## 6. Chain results
 
 When several steps can fail, a reusable result type saves defining a union for each method:
 
@@ -238,7 +279,7 @@ int port = ReadSetting("port.txt").Then(ParsePort) switch
 
 1. Throw for bugs and for failures that only distant code can handle.
 2. Offer a `Try` method or a nullable return when failure is common and needs no explanation.
-3. Use a result type when callers need to respond to specific failures.
+3. Use a result type (or a value and error pair, if you prefer Go's style) when callers need to respond to specific failures.
 4. Don't wrap everything in `Result<T>`. If every caller just passes the error up, an exception does that job with less code.
 
 ## Sources

@@ -82,7 +82,7 @@ It is like a Sudoku, which is hard to solve but easy to check. So it doesn't mat
 | **Ordinary types** | Every input, for simple facts such as "this is an `int`" | Low | Wrong values of the right type |
 | **Proofs** | Every input, for any fact you can state and prove | High | Mistakes in the specification |
 
-They work together. A result type from [Strategies in C#](04-Strategies-in-CSharp.md#4-return-a-result-type) is a small step along this line: the compiler checks that every case is covered, though not that you handled each one sensibly.
+They work together. A result type from [Strategies in C#](04-Strategies-in-CSharp.md#5-return-a-result-type) is a small step along this line: the compiler checks that every case is covered, though not that you handled each one sensibly.
 
 ## What a proof doesn't tell you
 

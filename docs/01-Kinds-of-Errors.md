@@ -42,7 +42,7 @@ The category can depend on context. A missing file is expected when the user typ
 This is the strongest argument for errors as values. The bad input still arrives at runtime, but *forgetting to handle it* can become a compile-time problem.
 
 - With an exception, C# compiles happily when nobody catches it. You find out at runtime.
-- With a [result type](04-Strategies-in-CSharp.md#4-return-a-result-type), the C# compiler warns when a `switch` misses a failure case.
+- With a [result type](04-Strategies-in-CSharp.md#5-return-a-result-type), the C# compiler warns when a `switch` misses a failure case.
 
 C# reports a missed case as a warning (CS8509), not an error. To make it stop the build, add this to the project file:
 

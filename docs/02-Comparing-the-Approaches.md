@@ -45,7 +45,7 @@ Passing an error up is called **propagation**. It is automatic with exceptions a
 
 **"Exceptions are slow, so avoid them."** Only *throwing* is slow. A `try` block that doesn't throw costs almost nothing. In a small .NET 11 test, a throw and catch took roughly 1,500 ns, against 70 to 200 ns for returning an error value. That matters in a loop over a million bad rows. It doesn't matter for a lost database connection.
 
-**"Errors as values can't be ignored."** That depends on the language. Rust warns about an unused result. C# does not, as [Strategies in C#](04-Strategies-in-CSharp.md#4-return-a-result-type) shows.
+**"Errors as values can't be ignored."** That depends on the language. Rust warns about an unused result. C# does not, as [Strategies in C#](04-Strategies-in-CSharp.md#5-return-a-result-type) shows.
 
 ## Choosing
 

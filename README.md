@@ -43,7 +43,7 @@ Read these in order, or go straight to the C# page if you only need the code.
 1. [Kinds of Errors](docs/01-Kinds-of-Errors.md): compile-time, runtime, and logic errors, and which failures are worth recovering from
 2. [Comparing the Approaches](docs/02-Comparing-the-Approaches.md): how each works, with pros and cons
 3. [Go and Rust](docs/03-Go-and-Rust.md): two languages that chose values, and how their choices differ
-4. [Strategies in C#](docs/04-Strategies-in-CSharp.md): exceptions, `Try` methods, nullable returns, and result types
+4. [Strategies in C#](docs/04-Strategies-in-CSharp.md): exceptions, `Try` methods, nullable returns, Go-style pairs, and result types
 
 ### Going further
 
