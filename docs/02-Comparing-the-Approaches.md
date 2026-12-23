@@ -16,7 +16,7 @@ Suppose `Main` calls `LoadConfig`, which calls `ParsePort`, and `ParsePort` rece
 ## How error values travel
 
 1. `ParsePort` returns an error value. This is an ordinary `return`.
-2. `LoadConfig` receives it and must do something: handle it, or return it to `Main`.
+2. `LoadConfig` receives it and is expected to do something: handle it, or return it to `Main`.
 3. `Main` receives it and handles it.
 
 Passing an error up is called **propagation**. It is automatic with exceptions and explicit with values.
@@ -43,7 +43,7 @@ Passing an error up is called **propagation**. It is automatic with exceptions a
 
 ## Two common misunderstandings
 
-**"Exceptions are slow, so avoid them."** Only *throwing* is slow. A `try` block that doesn't throw costs almost nothing. In a small .NET 11 test, a throw and catch took roughly 1,500 ns, against 70 to 200 ns for returning an error value. That matters in a loop over a million bad rows. It doesn't matter for a lost database connection.
+**"Exceptions are slow, so avoid them."** Only *throwing* is slow. A `try` block that doesn't throw costs almost nothing. In a small .NET 11 test, a throw and catch took roughly 1,500 to 3,000 ns, against 70 to 200 ns for returning an error value. Results vary by machine, but the gap is large. That matters in a loop over a million bad rows. It doesn't matter for a lost database connection.
 
 **"Errors as values can't be ignored."** That depends on the language. Rust warns about an unused result. C# does not, as [Strategies in C#](04-Strategies-in-CSharp.md#5-return-a-result-type) shows.
 

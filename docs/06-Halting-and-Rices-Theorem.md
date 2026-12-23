@@ -8,11 +8,11 @@ If a compiler can catch some errors before a program runs, why not all of them? 
 
 **The question:** given any program and its input, will it finish, or run forever?
 
-In 1936, Alan Turing showed that no single method can answer this correctly for *every* program and input. The question is **undecidable**.
+No single method can answer this correctly for *every* program and input. The question is **undecidable**. The result is usually credited to Alan Turing's 1936 paper. Strictly, he proved it for closely related questions, such as whether a program will ever print a given symbol. The name "halting problem" and today's wording came in the 1950s.
 
 ### Why
 
-Suppose someone claims to have written `Halts`, which always answers correctly. Use it to build this:
+Suppose someone claims to have written `Halts(program, input)`, which returns `true` if the program finishes on that input and `false` if it runs forever, and is never wrong. Use it to build this:
 
 ```csharp
 static void Contrary(string program)
@@ -35,7 +35,7 @@ Halting is not a special case. In the early 1950s, Henry Gordon Rice proved a mu
 
 > Every **non-trivial semantic property** of programs is undecidable.
 
-- **Semantic** means about what the program *does*, not how its text looks. "Always returns a positive number" is semantic. "Contains an `if`" isn't, and is easy to check.
+- **Semantic** means about the results a program produces, not how its text looks or how many steps it takes. "Always returns a positive number" is semantic. "Contains an `if`" isn't, and is easy to check.
 - **Non-trivial** means true of some programs and false of others.
 
 So no tool can take any program and always answer correctly: does it ever crash? Does it throw? Does it meet this specification?
@@ -104,7 +104,7 @@ Console.WriteLine(StepsToFinish(Forever(), 1000)?.ToString() ?? "stopped");   //
 
 `Collatz` is a famous case. Nobody has proved that it finishes for every starting number, yet for any one number you can run it and count.
 
-This idea is how blockchains can charge for computation, as [Cardano and Ethereum](08-Cardano-and-Ethereum.md) explains.
+This idea is how blockchains can charge for computation, as [Blockchain Costs and Predictability](08-Blockchain-Costs-and-Predictability.md) explains.
 
 ## What this means for error handling
 
@@ -112,5 +112,6 @@ No tool can remove every runtime error from every program. So languages choose w
 
 ## Sources
 
+- [Did Turing prove the undecidability of the halting problem?](https://arxiv.org/abs/2407.00680)
 - [Stanford Encyclopedia of Philosophy: Computability and Complexity](https://plato.stanford.edu/entries/computability/)
 - [Rice's theorem](https://en.wikipedia.org/wiki/Rice%27s_theorem)

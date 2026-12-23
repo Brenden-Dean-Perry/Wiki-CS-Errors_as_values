@@ -1,8 +1,8 @@
-[← Errors as Values vs. Exceptions](../README.md) | [Next: Cardano and Ethereum →](08-Cardano-and-Ethereum.md)
+[← Errors as Values vs. Exceptions](../README.md) | [Next: Blockchain Costs and Predictability →](08-Blockchain-Costs-and-Predictability.md)
 
 # Haskell, Lean, and Rattle
 
-These three languages move more errors from runtime to build time, each going further than the last.
+These three languages all move errors from runtime to build time. Haskell does it with strong types. Lean and Rattle add proofs. You don't need to know any of them to follow the examples.
 
 | | Haskell | Lean | Rattle |
 | --- | --- | --- | --- |
@@ -16,6 +16,8 @@ These three languages move more errors from runtime to build time, each going fu
 Haskell handles expected failures as values. `Either` holds a `Left` (by custom, the error) or a `Right` (the result):
 
 ```haskell
+import Text.Read (readMaybe)
+
 data PortError = NotANumber String | OutOfRange Int
   deriving Show
 
@@ -26,6 +28,8 @@ parsePort text = case readMaybe text of
     | port < 1 || port > 65535 -> Left (OutOfRange port)
     | otherwise                -> Right port
 ```
+
+Read `parsePort :: String -> Either PortError Int` as "`parsePort` takes a `String` and returns either a `PortError` or an `Int`". `readMaybe` tries to turn text into a number and gives `Nothing` if it can't.
 
 `do` notation passes errors up automatically, like Rust's `?`:
 
@@ -78,7 +82,7 @@ theorem max2_correct (a b : Int) :
 
 - The `theorem` line is the specification. `∧` means "and", and `∨` means "or".
 - `split` makes one case for each branch of the `if`, just like the proof by hand.
-- `omega` is a tool that settles arithmetic facts like these.
+- `omega` is a tool that settles arithmetic facts like these. `<;>` runs it on every case.
 
 Swap `a` and `b` in the `if`, and Lean refuses the proof. For the first case it reports that `a - b ≥ 1` could be a **counterexample**: when `a` is larger, the result is too small.
 
@@ -101,7 +105,7 @@ pub fn max(x: u8, y: u8) -> u8
 }
 ```
 
-`ensures` is the postcondition, `requires` states a precondition, and `#[total]` asks for proof that the function finishes. Contracts and proofs are written in **AnTT**, a proof assistant that ships with Rattle.
+`ensures` is the postcondition. Here it says the result equals (`≡`) `specs.larger x y`, a definition of "the larger one" written separately as part of the specification. Other functions use `requires` for a precondition. `#[total]` asks for proof that the function finishes and never panics. Contracts and proofs are written in **AnTT**, a proof assistant that ships with Rattle.
 
 **Errors become proof obligations.** Plain Rattle doesn't check for these at runtime. You prove that they can't happen:
 
@@ -111,7 +115,7 @@ pub fn max(x: u8, y: u8) -> u8
 | `a / b` | `b` isn't zero, and the result doesn't overflow |
 | `a[i]` | `i` is in range |
 
-With this rule, the `SumTo` overflow in [Logical Proofs](05-Logical-Proofs.md#the-proof-finds-a-bug) would stop the build.
+With this rule, the `SumTo` overflow in [Logical Proofs](05-Logical-Proofs.md#the-proof-finds-a-bug) would stop the build until you added the missing precondition.
 
 **How it relates to the others.** The syntax and type system follow Rust. Dependent types and proofs put it in Lean's family, and most of Lean's mathematics library has been translated into AnTT. Haskell is a more distant relative.
 
@@ -124,7 +128,7 @@ With this rule, the `SumTo` overflow in [Logical Proofs](05-Logical-Proofs.md#th
 
 ## The trade-off
 
-Each step up catches more errors and costs more work. For most business software, C# with result types and good tests is a sensible place to stop. Proofs make sense where a bug is very expensive or hard to fix later: operating systems, cryptography, aircraft, and blockchains.
+Proofs catch more errors than types alone, and cost more work. For most business software, C# with result types and good tests is a sensible place to stop. Proofs make sense where a bug is very expensive or hard to fix later: operating systems, cryptography, aircraft, and blockchains.
 
 ## Sources
 

@@ -28,7 +28,7 @@ Specifications are often written as a **contract** with two parts:
 - **Precondition:** what the caller must guarantee before the call.
 - **Postcondition:** what the function guarantees when it returns.
 
-A broken precondition is the caller's bug. A broken postcondition is the function's bug. This is the same split as in [Kinds of Errors](01-Kinds-of-Errors.md#can-the-program-recover), stated precisely enough to check.
+A broken precondition is the caller's bug. A broken postcondition is the function's bug. Either way it is a bug in the sense of [Kinds of Errors](01-Kinds-of-Errors.md#can-the-program-recover), and the contract tells you whose.
 
 ## Loops: invariants
 
@@ -39,27 +39,29 @@ static int SumTo(int n)
 {
     int sum = 0;
     for (int i = 1; i <= n; i++)
-        sum += i;       // invariant: after this line, sum == i * (i + 1) / 2
+        sum += i;       // adds 1, then 2, then 3, ...
     return sum;
 }
 ```
 
-1. **It starts true.** After the first pass, `i` is 1 and `sum` is 1. The formula gives 1 × 2 / 2 = 1.
-2. **Each pass keeps it true.** If `sum` was right for `i - 1`, adding `i` makes it right for `i`.
-3. **So it is true at the end.** After the last pass `i` was `n`, so `sum` is `n * (n + 1) / 2`.
+The invariant here is: **after `k` passes, `sum` equals `k * (k + 1) / 2`.**
+
+1. **It starts true.** After 0 passes, `sum` is 0, and the formula gives 0 × 1 / 2 = 0.
+2. **Each pass keeps it true.** Suppose it holds after 3 passes, so `sum` is 6. The next pass adds 4, giving 10, and the formula gives 4 × 5 / 2 = 10. The same algebra works for any `k`: k(k + 1)/2 + (k + 1) = (k + 1)(k + 2)/2.
+3. **So it is true at the end.** The loop makes `n` passes, so `sum` is `n * (n + 1) / 2`.
 
 This is **mathematical induction**. It works like a row of dominoes: show that the first one falls, and that each one knocks over the next, and you know they all fall.
 
 ### The proof finds a bug
 
-That argument used ordinary whole numbers, but a C# `int` stops at 2,147,483,647:
+That argument assumed two things without saying so. The first is that `sum` can grow without limit, but a C# `int` stops at 2,147,483,647:
 
 ```csharp
 Console.WriteLine(SumTo(65535));   // 2147450880
 Console.WriteLine(SumTo(65536));   // -2147450880, overflowed
 ```
 
-`SumTo` is correct only with a precondition: `n` is at most 65,535. Being forced to notice assumptions like this is a large part of what proofs are good for.
+The second is that the loop makes `n` passes, which makes no sense when `n` is negative. So `SumTo` meets its specification only with a precondition: `n` is from 0 to 65,535. Being forced to notice assumptions like this is a large part of what proofs are good for.
 
 ### Does it finish?
 

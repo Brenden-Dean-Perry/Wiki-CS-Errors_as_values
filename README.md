@@ -18,11 +18,11 @@ PortResult ParsePort(string text);   // returns: a port, or the reason there isn
 
 With the first, you must read the documentation or the source to learn that `"abc"` throws. With the second, the possible failures are part of the **signature** (the function's name, parameters, and return type), so the compiler can help you deal with them.
 
-The price is that every caller has to do something with the result, even if that is only passing it up.
+The price is that every caller is expected to do something with the result, even if that is only passing it up.
 
 ## Why both exist
 
-C reported failure through return codes. They were easy to ignore, and they mixed error numbers with real results. Exceptions fixed this: a failure can't be missed by accident, and the main logic stays free of checks. But exceptions also hid which calls can fail.
+C reported failure through return codes. They were easy to ignore, and they mixed error numbers with real results. Exceptions fixed this: a failure is much harder to miss by accident, and the main logic stays free of checks. But exceptions also hid which calls can fail.
 
 Go and Rust went back to returning errors, using richer types than C's plain numbers. C# is built around exceptions, but it supports both styles.
 
@@ -52,4 +52,5 @@ These pages are optional. They ask how much can be known about a program *before
 5. [Logical Proofs](docs/05-Logical-Proofs.md): what it means to prove code correct, and what a proof can't tell you
 6. [Halting and Rice's Theorem](docs/06-Halting-and-Rices-Theorem.md): why no tool can catch every error, and the ways around that
 7. [Haskell, Lean, and Rattle](docs/07-Haskell-Lean-and-Rattle.md): three languages that move more errors to build time
-8. [Cardano and Ethereum](docs/08-Cardano-and-Ethereum.md): how blockchains handle runaway programs, computation costs, failures, and proofs
+8. [Blockchain Costs and Predictability](docs/08-Blockchain-Costs-and-Predictability.md): how Ethereum and Cardano stop runaway programs, charge for computation, and differ in what you can know beforehand
+9. [Blockchain Failures and Proofs](docs/09-Blockchain-Failures-and-Proofs.md): what a failed contract costs, how contracts can be proved correct, and bugs the platform doesn't stop

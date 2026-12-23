@@ -11,6 +11,8 @@
 | [5. Result type](#5-return-a-result-type) | The caller should respond differently to each failure | Yes |
 | [6. Chained results](#6-chain-results) | Several steps can fail in a row | Yes |
 
+The examples all check a network port, which must be a number from 1 to 65535. To keep them short, a number too big for an `int` is also reported as "not a number".
+
 ## 1. Throw and catch
 
 ```csharp
@@ -193,7 +195,7 @@ public sealed record Error(string Message);
 public union Result<T>(Ok<T>, Error);
 ```
 
-These two steps can each fail:
+These two steps can each fail. The second is an extra rule for apps that avoid the ports reserved for well-known services:
 
 ```csharp
 static Result<int> ParsePort(string text) =>
@@ -201,10 +203,10 @@ static Result<int> ParsePort(string text) =>
         ? new Ok<int>(port)
         : new Error($"'{text}' is not a valid port");
 
-static Result<int> RequireUnprivileged(int port) =>
+static Result<int> RequireHighPort(int port) =>
     port >= 1024
         ? new Ok<int>(port)
-        : new Error($"Port {port} needs admin rights");
+        : new Error($"Port {port} is below 1024");
 ```
 
 **Propagating by hand** is explicit, like Go:
@@ -212,7 +214,7 @@ static Result<int> RequireUnprivileged(int port) =>
 ```csharp
 static Result<int> ParseUserPort(string text) => ParsePort(text) switch
 {
-    Ok<int> ok  => RequireUnprivileged(ok.Value),
+    Ok<int> ok  => RequireHighPort(ok.Value),
     Error error => error,   // pass the failure up unchanged
 };
 ```
@@ -232,13 +234,13 @@ public union Result<T>(Ok<T>, Error)
 ```
 
 ```csharp
-Result<int> result = ParsePort(text).Then(RequireUnprivileged);
+Result<int> result = ParsePort(text).Then(RequireHighPort);
 ```
 
-| `text` | `ParsePort` | `RequireUnprivileged` | `result` |
+| `text` | `ParsePort` | `RequireHighPort` | `result` |
 | --- | --- | --- | --- |
 | `"8080"` | Ok 8080 | Ok 8080 | Ok 8080 |
-| `"80"` | Ok 80 | Error | Port 80 needs admin rights |
+| `"80"` | Ok 80 | Error | Port 80 is below 1024 |
 | `"abc"` | Error | *skipped* | 'abc' is not a valid port |
 
 Picture two parallel tracks: the first error switches you to the error track, and the remaining steps are passed by. This style is often called **railway-oriented programming**. In functional programming, `Then` is known as **bind**.
